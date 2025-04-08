@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useWallet } from "@/context/WalletProvider";
-import { ethers } from "ethers";
-import { uploadToIPFS } from "@/lib/ipfs";
-import { Upload, File, Loader } from "lucide-react";
-import { toast } from "react-hot-toast";
-import contractData from "@/contracts/FileStorage.json";
+import { useState } from 'react';
+import { useWallet } from '@/context/WalletProvider';
+import { ethers } from 'ethers';
+import { uploadToIPFS } from '@/lib/ipfs';
+import { Upload, File, Loader } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import contractData from '@/contracts/FileStorage.json';
 
-const CONTRACT_ADDRESS = "0xAe14879343C5C1F239959503Fc6eA17245842499";
+const CONTRACT_ADDRESS = '0xF04d885744EE398e2184982e9F6466a46f164bDE';
 
 export default function UploadForm() {
   const { account, provider } = useWallet();
@@ -22,18 +22,17 @@ export default function UploadForm() {
   };
 
   const handleUpload = async () => {
-    if (!account) return toast.error("Please connect your wallet first!");
-    if (!file) return toast.error("Please select a file first!");
+    if (!account) return toast.error('Please connect your wallet first!');
+    if (!file) return toast.error('Please select a file first!');
 
     setUploading(true);
-    const uploadToast = toast.loading("Uploading file...");
+    const uploadToast = toast.loading('Uploading file...');
 
     try {
       const ipfsHash = await uploadToIPFS(file);
-      if (!ipfsHash) throw new Error("IPFS upload failed.");
+      if (!ipfsHash) throw new Error('IPFS upload failed.');
 
-      if (!provider)
-        throw new Error("Please connect your wallet.");
+      if (!provider) throw new Error('Please connect your wallet.');
 
       setCid(ipfsHash);
 
@@ -43,26 +42,23 @@ export default function UploadForm() {
       const sanitizedHash = ipfsHash.trim();
       const shortFileName = file.name.slice(0, 30);
 
-      console.log("Uploading file with:", { sanitizedHash, shortFileName });
+      console.log('Uploading file with:', { sanitizedHash, shortFileName });
 
       toast.dismiss(uploadToast);
-      const blockchainToast = toast.loading("Saving file to blockchain...");
+      const blockchainToast = toast.loading('Saving file to blockchain...');
 
-      console.log("Contract Call Params:", { sanitizedHash, shortFileName });
-
+      console.log('Contract Call Params:', { sanitizedHash, shortFileName });
 
       const tx = await contract.uploadFile(sanitizedHash, shortFileName, {
         gasLimit: 500000,
       });
       await tx.wait();
 
-  
-
       toast.dismiss(blockchainToast);
-      toast.success("File uploaded and stored on blockchain!");
+      toast.success('File uploaded and stored on blockchain!');
     } catch (error) {
-      console.error("Error uploading file:", error);
-      toast.error("Upload failed. Contact Admin.");
+      console.error('Error uploading file:', error);
+      toast.error('Upload failed. Contact Admin.');
     } finally {
       toast.dismiss(uploadToast);
       setUploading(false);
@@ -70,28 +66,28 @@ export default function UploadForm() {
   };
 
   return (
-    <div className="max-w-md mx-auto bg-gray-900 p-6 rounded-lg shadow-lg">
-      <label className="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-blue-500 transition p-4">
-        <input type="file" onChange={handleFileChange} className="hidden" />
-        <Upload size={32} className="text-gray-400" />
-        <p className="mt-2 text-gray-300 text-sm">
-          Drag & Drop or <span className="text-blue-400">Browse</span>
+    <div className='max-w-md mx-auto bg-gray-900 p-6 rounded-lg shadow-lg'>
+      <label className='flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-gray-600 rounded-lg cursor-pointer hover:border-blue-500 transition p-4'>
+        <input type='file' onChange={handleFileChange} className='hidden' />
+        <Upload size={32} className='text-gray-400' />
+        <p className='mt-2 text-gray-300 text-sm'>
+          Drag & Drop or <span className='text-blue-400'>Browse</span>
         </p>
       </label>
 
       {file && (
-        <div className="mt-3 flex items-center gap-2 text-gray-300">
+        <div className='mt-3 flex items-center gap-2 text-gray-300'>
           <File size={20} />
-          <span className="truncate">{file.name}</span>
+          <span className='truncate'>{file.name}</span>
         </div>
       )}
 
       <button
         onClick={handleUpload}
-        className="mt-4 w-full px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-md transition flex items-center justify-center gap-2"
+        className='mt-4 w-full px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-md transition flex items-center justify-center gap-2'
         disabled={uploading}
       >
-        {uploading ? <Loader size={20} className="animate-spin" /> : "Upload"}
+        {uploading ? <Loader size={20} className='animate-spin' /> : 'Upload'}
       </button>
 
       {/* {cid && (
